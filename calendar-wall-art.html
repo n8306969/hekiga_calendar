@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>カレンダー付き壁画作成サイト</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap');
+        
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #f8fafc;
+            --accent-color: #06b6d4;
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+            --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+            --border-radius-sm: 0.5rem;
+            --border-radius-md: 0.75rem;
+            --border-radius-lg: 1rem;
+            --border-radius-xl: 1.5rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-attachment: fixed;
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 4rem;
+            padding: 2rem 0;
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+            border-radius: 2px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 5vw, 3.5rem);
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: white;
+            text-shadow: 0 4px 20px rgba(0,0,0,0.3);
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .header p {
+            font-size: clamp(1rem, 2.5vw, 1.25rem);
+            color: rgba(255,255,255,0.9);
+            font-weight: 300;
+            max-width: 600px;
+            margin: 0 auto;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 320px 320px 1fr;
+            gap: 2rem;
+            background: rgba(255,255,255,0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: var(--border-radius-xl);
+            padding: 2.5rem;
+            box-shadow: var(--shadow-xl), 0 0 0 1px rgba(255,255,255,0.05) inset;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .main-content::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
+        }
+
+        .design-selection, .calendar-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .design-selection::before, .calendar-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+
+        .preview-section {
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-lg);
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .preview-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-color), var(--primary-color));
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.375rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            color: var(--text-primary);
+            text-align: center;
+            letter-spacing: -0.01em;
+            position: relative;
+            padding-bottom: 0.5rem;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            border-radius: 1px;
+        }
+
+        .design-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .design-option {
+            aspect-ratio: 3/4;
+            border-radius: var(--border-radius-md);
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .design-option::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .design-option:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(255,255,255,0.3);
+        }
+
+        .design-option:hover::before {
+            opacity: 1;
+        }
+
+        .design-option.selected {
+            border-color: var(--primary-color);
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg), 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        .design-option.selected::after {
+            content: '✓';
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            background: var(--primary-color);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            box-shadow: var(--shadow-md);
+        }
+
+        .design-1 {
+            background: linear-gradient(45deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+        }
+
+        .design-2 {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .design-3 {
+            background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .design-4 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .design-5 {
+            background: linear-gradient(45deg, #a8edea 0%, #fed6e3 100%);
+        }
+
+        .design-6 {
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+        }
+
+        .design-7 {
+            background: linear-gradient(135deg, #2c2c54 0%, #40407a 100%);
+        }
+
+        .design-8 {
+            background: linear-gradient(135deg, #1e1e1e 0%, #3c3c3c 100%);
+        }
+
+        .design-9 {
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+        }
+
+        .design-10 {
+            background: linear-gradient(135deg, #606060 0%, #2d2d2d 100%);
+        }
+
+        .design-option::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="20" cy="20" r="2" fill="white" opacity="0.3"/><circle cx="80" cy="30" r="1.5" fill="white" opacity="0.4"/><circle cx="60" cy="70" r="1" fill="white" opacity="0.5"/><circle cx="30" cy="80" r="1.2" fill="white" opacity="0.3"/></svg>') repeat;
+        }
+
+        .calendar-container {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .calendar-header {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            text-align: center;
+        }
+
+        .calendar-day {
+            padding: 8px 4px;
+            font-size: 0.9em;
+        }
+
+        .calendar-day.header {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+            border-radius: 3px;
+        }
+
+        .calendar-day.date {
+            background: #f8f9fa;
+            border-radius: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .calendar-day.date:hover {
+            background: #667eea;
+            color: white;
+        }
+
+        .calendar-day.today {
+            background: #ff6b6b;
+            color: white;
+            font-weight: bold;
+        }
+
+        .preview-canvas {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            background: white;
+            min-height: 600px;
+            aspect-ratio: 3/4;
+        }
+
+        .preview-design {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .preview-calendar {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            min-width: 300px;
+        }
+
+        .download-btn {
+            margin-top: 2rem;
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: var(--border-radius-md);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .download-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .download-btn:hover::before {
+            left: 100%;
+        }
+
+        .download-btn:active {
+            transform: translateY(0);
+        }
+
+        .calendar-style-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .calendar-style-option {
+            aspect-ratio: 2/1;
+            border-radius: var(--border-radius-sm);
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+            position: relative;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .calendar-style-option:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+            border-color: var(--primary-color);
+        }
+
+        .calendar-style-option.selected {
+            border-color: var(--primary-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            transform: scale(1.02);
+            box-shadow: var(--shadow-lg), 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .weekday { color: #333; }
+        .saturday { color: #4a90e2; }
+        .sunday-holiday { color: #e74c3c; }
+
+        .setting-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .setting-group select {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius-sm);
+            background: white;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+            appearance: none;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 12 12"><path fill="%23666" d="M6 8L2 4h8z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            padding-right: 2.5rem;
+        }
+
+        .setting-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .setting-group input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .setting-group input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease;
+        }
+
+        .setting-group input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+
+        .setting-group input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+            border: 2px solid white;
+            box-shadow: var(--shadow-md);
+        }
+
+        #font-size-display {
+            font-size: 0.9em;
+            color: #666;
+            margin-left: 10px;
+        }
+
+        .position-controls {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+
+        .position-btn {
+            padding: 0.75rem 0.5rem;
+            border: 1px solid var(--border-color);
+            background: white;
+            border-radius: var(--border-radius-sm);
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: 500;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .position-btn:hover {
+            background: var(--secondary-color);
+            border-color: var(--primary-color);
+            transform: translateY(-1px);
+        }
+
+        .position-btn.selected {
+            background: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+            box-shadow: var(--shadow-md);
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                padding: 1rem;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .design-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.75rem;
+            }
+            
+            .position-controls {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 0.5rem;
+            }
+            
+            .position-btn {
+                padding: 0.5rem 0.25rem;
+                font-size: 0.625rem;
+            }
+            
+            .calendar-style-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .design-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .main-content {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>カレンダー付き壁画作成サイト</h1>
+            <p>お好みのデザインと当月カレンダーを組み合わせて、オリジナル壁画を作成しましょう</p>
+        </div>
+
+        <div class="main-content">
+            <div class="design-selection">
+                <h2 class="section-title">デザインを選択</h2>
+                <div class="design-grid">
+                    <div class="design-option design-1" data-design="1"></div>
+                    <div class="design-option design-2" data-design="2"></div>
+                    <div class="design-option design-3" data-design="3"></div>
+                    <div class="design-option design-4" data-design="4"></div>
+                    <div class="design-option design-5" data-design="5"></div>
+                    <div class="design-option design-6" data-design="6"></div>
+                    <div class="design-option design-7" data-design="7"></div>
+                    <div class="design-option design-8" data-design="8"></div>
+                    <div class="design-option design-9" data-design="9"></div>
+                    <div class="design-option design-10" data-design="10"></div>
+                </div>
+            </div>
+
+            <div class="calendar-section">
+                <h2 class="section-title">カレンダー設定</h2>
+                
+                <div class="setting-group">
+                    <label>フォント:</label>
+                    <select id="font-family">
+                        <option value="Arial, sans-serif">Arial</option>
+                        <option value="'Times New Roman', serif">Times New Roman</option>
+                        <option value="'Courier New', monospace">Courier New</option>
+                        <option value="'Helvetica Neue', sans-serif">Helvetica Neue</option>
+                        <option value="'Georgia', serif">Georgia</option>
+                        <option value="'Verdana', sans-serif">Verdana</option>
+                        <option value="'Comic Sans MS', cursive">Comic Sans MS</option>
+                        <option value="'Impact', fantasy">Impact</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
+                    <label>フォントサイズ:</label>
+                    <input type="range" id="font-size" min="12" max="48" value="24" step="2">
+                    <span id="font-size-display">24px</span>
+                </div>
+
+                <div class="setting-group">
+                    <label>位置調整:</label>
+                    <div class="position-controls">
+                        <button class="position-btn" data-position="top-left">左上</button>
+                        <button class="position-btn" data-position="top-center">上中央</button>
+                        <button class="position-btn" data-position="top-right">右上</button>
+                        <button class="position-btn" data-position="center-left">左中央</button>
+                        <button class="position-btn selected" data-position="center">中央</button>
+                        <button class="position-btn" data-position="center-right">右中央</button>
+                        <button class="position-btn" data-position="bottom-left">左下</button>
+                        <button class="position-btn" data-position="bottom-center">下中央</button>
+                        <button class="position-btn" data-position="bottom-right">右下</button>
+                    </div>
+                </div>
+
+                <div class="calendar-style-grid">
+                    <div class="calendar-style-option" data-style="1">
+                        <div class="style-preview">スタイル1</div>
+                    </div>
+                    <div class="calendar-style-option" data-style="2">
+                        <div class="style-preview">スタイル2</div>
+                    </div>
+                    <div class="calendar-style-option" data-style="3">
+                        <div class="style-preview">スタイル3</div>
+                    </div>
+                    <div class="calendar-style-option" data-style="4">
+                        <div class="style-preview">スタイル4</div>
+                    </div>
+                </div>
+                
+                <div class="calendar-container">
+                    <div class="calendar-header" id="calendar-header"></div>
+                    <div class="calendar-grid" id="calendar-grid"></div>
+                </div>
+            </div>
+
+            <div class="preview-section">
+                <h2 class="section-title">プレビュー</h2>
+                <div class="preview-canvas" id="preview-canvas">
+                    <div class="preview-design" id="preview-design">
+                        <p style="color: #999; font-size: 1.2em;">デザインを選択してください</p>
+                    </div>
+                    <div class="preview-calendar" id="preview-calendar" style="display: none;"></div>
+                </div>
+                <button class="download-btn" id="download-btn">画像として保存</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 現在の日付を取得
+        const now = new Date();
+        const currentYear = now.getFullYear();
+        const currentMonth = now.getMonth();
+
+        // 月名の配列
+        const monthNames = [
+            '1月', '2月', '3月', '4月', '5月', '6月',
+            '7月', '8月', '9月', '10月', '11月', '12月'
+        ];
+
+        // 曜日の配列
+        const dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+
+        // 2025年の祝日データ（一部）
+        const holidays2025 = {
+            '1-1': '元日',
+            '1-13': '成人の日',
+            '2-11': '建国記念の日',
+            '2-23': '天皇誕生日',
+            '3-20': '春分の日',
+            '4-29': 'みどりの日',
+            '5-3': '憲法記念日',
+            '5-4': 'みどりの日',
+            '5-5': 'こどもの日',
+            '7-21': '海の日',
+            '8-11': '山の日',
+            '9-15': '敬老の日',
+            '9-23': '秋分の日',
+            '10-13': 'スポーツの日',
+            '11-3': '文化の日',
+            '11-23': '勤労感謝の日'
+        };
+
+        // 祝日かどうかをチェックする関数
+        function isHoliday(month, day) {
+            const key = `${month + 1}-${day}`;
+            return holidays2025.hasOwnProperty(key);
+        }
+
+        // 日付のタイプを判定する関数（平日、土曜日、日曜日・祝日）
+        function getDayType(date, dayOfWeek) {
+            if (dayOfWeek === 0 || isHoliday(currentMonth, date)) {
+                return 'sunday-holiday';
+            } else if (dayOfWeek === 6) {
+                return 'saturday';
+            } else {
+                return 'weekday';
+            }
+        }
+
+        // カレンダーを生成する関数
+        function generateCalendar() {
+            const calendarHeader = document.getElementById('calendar-header');
+            const calendarGrid = document.getElementById('calendar-grid');
+            
+            calendarHeader.textContent = `${currentYear}年 ${monthNames[currentMonth]}`;
+            
+            calendarGrid.innerHTML = '';
+            
+            // 曜日ヘッダーを追加
+            dayNames.forEach((day, index) => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day header';
+                if (index === 0) dayElement.style.color = '#e74c3c';
+                else if (index === 6) dayElement.style.color = '#4a90e2';
+                dayElement.textContent = day;
+                calendarGrid.appendChild(dayElement);
+            });
+            
+            // 月の最初の日の曜日を取得
+            const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+            
+            // 月の日数を取得
+            const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+            
+            // 空白セルを追加
+            for (let i = 0; i < firstDay; i++) {
+                const emptyElement = document.createElement('div');
+                emptyElement.className = 'calendar-day';
+                calendarGrid.appendChild(emptyElement);
+            }
+            
+            // 日付を追加
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
+                const dayType = getDayType(day, dayOfWeek);
+                
+                const dayElement = document.createElement('div');
+                dayElement.className = `calendar-day date ${dayType}`;
+                dayElement.textContent = day;
+                calendarGrid.appendChild(dayElement);
+            }
+        }
+
+        // デザイン選択の処理
+        let selectedDesign = null;
+        let selectedCalendarStyle = 1;
+        let currentFontFamily = 'Arial, sans-serif';
+        let currentFontSize = 24;
+        let currentPosition = 'center';
+        
+        const designOptions = document.querySelectorAll('.design-option');
+        const calendarStyleOptions = document.querySelectorAll('.calendar-style-option');
+        const previewDesign = document.getElementById('preview-design');
+        const previewCalendar = document.getElementById('preview-calendar');
+        const fontFamilySelect = document.getElementById('font-family');
+        const fontSizeSlider = document.getElementById('font-size');
+        const fontSizeDisplay = document.getElementById('font-size-display');
+        const positionButtons = document.querySelectorAll('.position-btn');
+
+        designOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                designOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedDesign = option.dataset.design;
+                updatePreview();
+            });
+        });
+
+        calendarStyleOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                calendarStyleOptions.forEach(opt => opt.classList.remove('selected'));
+                option.classList.add('selected');
+                selectedCalendarStyle = parseInt(option.dataset.style);
+                updatePreview();
+            });
+        });
+
+        // フォント設定のイベントリスナー
+        fontFamilySelect.addEventListener('change', () => {
+            currentFontFamily = fontFamilySelect.value;
+            updatePreview();
+        });
+
+        fontSizeSlider.addEventListener('input', () => {
+            currentFontSize = parseInt(fontSizeSlider.value);
+            fontSizeDisplay.textContent = currentFontSize + 'px';
+            updatePreview();
+        });
+
+        // 位置設定のイベントリスナー
+        positionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                positionButtons.forEach(btn => btn.classList.remove('selected'));
+                button.classList.add('selected');
+                currentPosition = button.dataset.position;
+                updatePreview();
+            });
+        });
+
+        // カレンダー位置を取得する関数
+        function getCalendarPosition(position) {
+            const positions = {
+                'top-left': { top: '15%', left: '15%', transform: 'translate(0, 0)' },
+                'top-center': { top: '15%', left: '50%', transform: 'translate(-50%, 0)' },
+                'top-right': { top: '15%', left: '85%', transform: 'translate(-100%, 0)' },
+                'center-left': { top: '50%', left: '15%', transform: 'translate(0, -50%)' },
+                'center': { top: '50%', left: '50%', transform: 'translate(-50%, -50%)' },
+                'center-right': { top: '50%', left: '85%', transform: 'translate(-100%, -50%)' },
+                'bottom-left': { top: '85%', left: '15%', transform: 'translate(0, -100%)' },
+                'bottom-center': { top: '85%', left: '50%', transform: 'translate(-50%, -100%)' },
+                'bottom-right': { top: '85%', left: '85%', transform: 'translate(-100%, -100%)' }
+            };
+            return positions[position] || positions['center'];
+        }
+
+        // カレンダースタイルを適用する関数
+        function getCalendarStyle(styleNumber) {
+            const styles = {
+                1: {
+                    weekdayColor: '#333',
+                    saturdayColor: '#4a90e2', 
+                    sundayHolidayColor: '#e74c3c',
+                    headerColor: '#333'
+                },
+                2: {
+                    weekdayColor: '#fff',
+                    saturdayColor: '#4a90e2',
+                    sundayHolidayColor: '#ff6b6b',
+                    headerColor: '#fff'
+                },
+                3: {
+                    weekdayColor: '#333',
+                    saturdayColor: '#667eea',
+                    sundayHolidayColor: '#e74c3c',
+                    headerColor: '#667eea'
+                },
+                4: {
+                    weekdayColor: '#fff',
+                    saturdayColor: '#a8edea',
+                    sundayHolidayColor: '#ffd93d',
+                    headerColor: '#fff'
+                }
+            };
+            return styles[styleNumber] || styles[1];
+        }
+
+        // プレビューを更新する関数
+        function updatePreview() {
+            if (selectedDesign) {
+                const designClass = `design-${selectedDesign}`;
+                previewDesign.className = `preview-design ${designClass}`;
+                previewDesign.innerHTML = '';
+                
+                const calendarStyle = getCalendarStyle(selectedCalendarStyle);
+                const position = getCalendarPosition(currentPosition);
+                
+                // カレンダーをプレビューに表示
+                previewCalendar.style.display = 'block';
+                previewCalendar.style.top = position.top;
+                previewCalendar.style.left = position.left;
+                previewCalendar.style.transform = position.transform;
+                previewCalendar.style.fontFamily = currentFontFamily;
+                previewCalendar.style.fontSize = currentFontSize + 'px';
+                
+                const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+                const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+                
+                let calendarHTML = `
+                    <div style="font-weight: bold; color: ${calendarStyle.headerColor}; margin-bottom: 15px; text-align: center; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);">
+                        ${currentYear}年 ${monthNames[currentMonth]}
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center;">
+                `;
+                
+                // 曜日ヘッダー
+                dayNames.forEach((day, index) => {
+                    let color = calendarStyle.weekdayColor;
+                    if (index === 0) color = calendarStyle.sundayHolidayColor;
+                    else if (index === 6) color = calendarStyle.saturdayColor;
+                    calendarHTML += `<div style="font-weight: bold; color: ${color}; padding: 4px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">${day}</div>`;
+                });
+                
+                // 空白セル
+                for (let i = 0; i < firstDay; i++) {
+                    calendarHTML += '<div></div>';
+                }
+                
+                // 日付
+                for (let day = 1; day <= daysInMonth; day++) {
+                    const dayOfWeek = new Date(currentYear, currentMonth, day).getDay();
+                    const dayType = getDayType(day, dayOfWeek);
+                    
+                    let color = calendarStyle.weekdayColor;
+                    if (dayType === 'saturday') color = calendarStyle.saturdayColor;
+                    else if (dayType === 'sunday-holiday') color = calendarStyle.sundayHolidayColor;
+                    
+                    calendarHTML += `<div style="padding: 4px; color: ${color}; font-weight: ${dayType !== 'weekday' ? 'bold' : 'normal'}; text-shadow: 1px 1px 2px rgba(0,0,0,0.3);">${day}</div>`;
+                }
+                
+                calendarHTML += '</div>';
+                previewCalendar.innerHTML = calendarHTML;
+            }
+        }
+
+        // ダウンロード機能
+        document.getElementById('download-btn').addEventListener('click', () => {
+            if (!selectedDesign) {
+                alert('まずデザインを選択してください。');
+                return;
+            }
+            
+            html2canvas(document.getElementById('preview-canvas')).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `calendar-wallart-${currentYear}-${currentMonth + 1}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+            }).catch(() => {
+                alert('画像の保存機能を利用するには、html2canvasライブラリが必要です。');
+            });
+        });
+
+        // 初期化
+        document.addEventListener('DOMContentLoaded', () => {
+            generateCalendar();
+            
+            // 初期選択
+            if (calendarStyleOptions.length > 0) {
+                calendarStyleOptions[0].classList.add('selected');
+            }
+        });
+    </script>
+    
+    <!-- html2canvas for download functionality -->
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</body>
+</html>
