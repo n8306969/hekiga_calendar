@@ -340,8 +340,15 @@
             border-radius: 10px;
             overflow: hidden;
             background: white;
-            min-height: 600px;
+            min-height: 400px;
             aspect-ratio: 3/4;
+        }
+
+        @media (max-width: 768px) {
+            .preview-canvas {
+                min-height: 250px;
+                aspect-ratio: 4/3;
+            }
         }
 
         .preview-design {
@@ -664,24 +671,14 @@
                     </div>
                 </div>
 
-                <div class="calendar-style-grid">
-                    <div class="calendar-style-option" data-style="1">
-                        <div class="style-preview">スタイル1</div>
-                    </div>
-                    <div class="calendar-style-option" data-style="2">
-                        <div class="style-preview">スタイル2</div>
-                    </div>
-                    <div class="calendar-style-option" data-style="3">
-                        <div class="style-preview">スタイル3</div>
-                    </div>
-                    <div class="calendar-style-option" data-style="4">
-                        <div class="style-preview">スタイル4</div>
-                    </div>
-                </div>
-                
-                <div class="calendar-container">
-                    <div class="calendar-header" id="calendar-header"></div>
-                    <div class="calendar-grid" id="calendar-grid"></div>
+                <div class="setting-group">
+                    <label>カレンダースタイル:</label>
+                    <select id="calendar-style">
+                        <option value="1">スタイル1</option>
+                        <option value="2">スタイル2</option>
+                        <option value="3">スタイル3</option>
+                        <option value="4">スタイル4</option>
+                    </select>
                 </div>
             </div>
 
@@ -802,7 +799,7 @@
         let currentPosition = 'center';
         
         const designOptions = document.querySelectorAll('.design-option');
-        const calendarStyleOptions = document.querySelectorAll('.calendar-style-option');
+        const calendarStyleSelect = document.getElementById('calendar-style');
         const previewDesign = document.getElementById('preview-design');
         const previewCalendar = document.getElementById('preview-calendar');
         const fontFamilySelect = document.getElementById('font-family');
@@ -819,13 +816,9 @@
             });
         });
 
-        calendarStyleOptions.forEach(option => {
-            option.addEventListener('click', () => {
-                calendarStyleOptions.forEach(opt => opt.classList.remove('selected'));
-                option.classList.add('selected');
-                selectedCalendarStyle = parseInt(option.dataset.style);
-                updatePreview();
-            });
+        calendarStyleSelect.addEventListener('change', () => {
+            selectedCalendarStyle = parseInt(calendarStyleSelect.value);
+            updatePreview();
         });
 
         // フォント設定のイベントリスナー
@@ -975,11 +968,6 @@
         // 初期化
         document.addEventListener('DOMContentLoaded', () => {
             generateCalendar();
-            
-            // 初期選択
-            if (calendarStyleOptions.length > 0) {
-                calendarStyleOptions[0].classList.add('selected');
-            }
         });
     </script>
     
