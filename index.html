@@ -342,12 +342,16 @@
             background: white;
             min-height: 400px;
             aspect-ratio: 3/4;
+            max-width: 100%;
+            width: 100%;
         }
 
         @media (max-width: 768px) {
             .preview-canvas {
                 min-height: 250px;
                 aspect-ratio: 4/3;
+                max-width: 100%;
+                width: 100%;
             }
         }
 
@@ -370,7 +374,25 @@
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            min-width: 300px;
+            min-width: 200px;
+            max-width: 80%;
+            width: auto;
+        }
+
+        @media (max-width: 768px) {
+            .preview-calendar {
+                min-width: 150px;
+                max-width: 85%;
+                font-size: 0.8em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .preview-calendar {
+                min-width: 120px;
+                max-width: 90%;
+                font-size: 0.7em;
+            }
         }
 
         .download-btn {
@@ -637,6 +659,16 @@
                 <h2 class="section-title">カレンダー設定</h2>
                 
                 <div class="setting-group">
+                    <label>カレンダースタイル:</label>
+                    <select id="calendar-style">
+                        <option value="1">スタイル1</option>
+                        <option value="2">スタイル2</option>
+                        <option value="3">スタイル3</option>
+                        <option value="4">スタイル4</option>
+                    </select>
+                </div>
+
+                <div class="setting-group">
                     <label>フォント:</label>
                     <select id="font-family">
                         <option value="Arial, sans-serif">Arial</option>
@@ -652,8 +684,8 @@
 
                 <div class="setting-group">
                     <label>フォントサイズ:</label>
-                    <input type="range" id="font-size" min="12" max="48" value="24" step="2">
-                    <span id="font-size-display">24px</span>
+                    <input type="range" id="font-size" min="8" max="32" value="16" step="1">
+                    <span id="font-size-display">16px</span>
                 </div>
 
                 <div class="setting-group">
@@ -669,16 +701,6 @@
                         <button class="position-btn" data-position="bottom-center">下中央</button>
                         <button class="position-btn" data-position="bottom-right">右下</button>
                     </div>
-                </div>
-
-                <div class="setting-group">
-                    <label>カレンダースタイル:</label>
-                    <select id="calendar-style">
-                        <option value="1">スタイル1</option>
-                        <option value="2">スタイル2</option>
-                        <option value="3">スタイル3</option>
-                        <option value="4">スタイル4</option>
-                    </select>
                 </div>
             </div>
 
@@ -795,7 +817,7 @@
         let selectedDesign = null;
         let selectedCalendarStyle = 1;
         let currentFontFamily = 'Arial, sans-serif';
-        let currentFontSize = 24;
+        let currentFontSize = 16;
         let currentPosition = 'center';
         
         const designOptions = document.querySelectorAll('.design-option');
