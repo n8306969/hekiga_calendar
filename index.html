@@ -718,10 +718,19 @@
     </div>
 
     <script>
-        // 現在の日付を取得
-        const now = new Date();
-        const currentYear = now.getFullYear();
-        const currentMonth = now.getMonth();
+        // 現在の日付を動的に取得する関数
+        function getCurrentDate() {
+            const now = new Date();
+            return {
+                year: now.getFullYear(),
+                month: now.getMonth()
+            };
+        }
+
+        // 初期の日付を取得
+        let currentDate = getCurrentDate();
+        let currentYear = currentDate.year;
+        let currentMonth = currentDate.month;
 
         // 月名の配列
         const monthNames = [
@@ -978,19 +987,63 @@
             }
             
             html2canvas(document.getElementById('preview-canvas')).then(canvas => {
+                // MIMEタイプを明示的に指定してPNG形式で画像データを取得
+                const imageData = canvas.toDataURL('image/png');
+                
+                // ファイル名に確実に.png拡張子を付ける
+                const fileName = `calendar-wallart-${currentYear}-${String(currentMonth + 1).padStart(2, '0')}.png`;
+                
                 const link = document.createElement('a');
-                link.download = `calendar-wallart-${currentYear}-${currentMonth + 1}.png`;
-                link.href = canvas.toDataURL();
+                link.download = fileName;
+                link.href = imageData;
+                
+                // iOS Safariでの保存を改善するための追加設定
+                link.type = 'image/png';
+                link.setAttribute('target', '_blank');
+                
+                // リンクをDOMに追加してクリック後削除
+                document.body.appendChild(link);
                 link.click();
+                document.body.removeChild(link);
             }).catch(() => {
                 alert('画像の保存機能を利用するには、html2canvasライブラリが必要です。');
             });
         });
 
+        // 日付の更新をチェックする関数
+        function checkDateUpdate() {
+            const newDate = getCurrentDate();
+            if (newDate.year !== currentYear || newDate.month !== currentMonth) {
+                // 月が変わった場合、カレンダーを更新
+                currentYear = newDate.year;
+                currentMonth = newDate.month;
+                currentDate = newDate;
+                generateCalendar();
+                updatePreview(); // プレビューも更新
+                console.log(`カレンダーが更新されました: ${currentYear}年 ${monthNames[currentMonth]}`);
+            }
+        }
+
+        // 定期的に日付をチェック（1分毎）
+        function startDateChecker() {
+            setInterval(checkDateUpdate, 60000); // 60秒毎にチェック
+        }
+
         // 初期化
         document.addEventListener('DOMContentLoaded', () => {
             generateCalendar();
+            startDateChecker(); // 日付チェックを開始
         });
+
+        // ページがフォーカスを得た時に日付をチェック（タブ切り替え対応）
+        document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) {
+                checkDateUpdate();
+            }
+        });
+
+        // ウィンドウがフォーカスを得た時にも日付をチェック
+        window.addEventListener('focus', checkDateUpdate);
     </script>
     
     <!-- html2canvas for download functionality -->
